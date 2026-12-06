@@ -1441,17 +1441,18 @@ textarea { resize: vertical; }
 .ab-step span { font-weight: 700; font-size: calc(var(--u)*20); white-space: nowrap; }
 .ab-op { color: #999; font-size: calc(var(--u)*34); line-height: calc(var(--u)*96); font-weight: 300; }
 .ab-box hr { border: 0; border-top: 1px solid #ccc; margin: calc(var(--u)*22) calc(var(--u)*10) calc(var(--u)*20); }
+.ab-box .br-m { display: none; }
 .ab-box p { margin: 0; font-size: calc(var(--u)*19); line-height: 1.7; color: #333; }
 
 /* ═════ 모바일/태블릿: 세로 레이아웃 (본문 폭 900px 미만) ═════ */
 @container about (max-width: 899px) {
-  .ab { aspect-ratio: auto; padding-bottom: 48px; }
+  .ab { aspect-ratio: auto; padding-bottom: 48px; background: #fff; }
   .ab-mark { top: 22px; right: 20px; width: 58px; }
   .ab-h { padding-top: 64px; }
   .ab-h img { height: 26px; }
 
   /* 표지: 오른쪽 도형 제거, 타이틀·서브 가운데 정렬 */
-  .ab-cover { aspect-ratio: 1080 / 1528; padding: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+  .ab-cover { background: var(--beige); aspect-ratio: 1080 / 1528; padding: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
   .ab-strip { display: none; }
   .ab-logo { top: 24px; left: 22px; width: 62px; }
   .ab-title { position: static; display: flex; flex-direction: column; align-items: center; gap: 2px; }
@@ -1491,10 +1492,13 @@ textarea { resize: vertical; }
   .ab-op { font-size: 18px; line-height: 52px; }
   .ab-box hr { margin: 18px 6px 16px; }
   .ab-box p { font-size: 13px; line-height: 1.7; }
-  .ab-box p br { display: none; }
+  .ab-box .br-m { display: inline; }
 }
 @container about (max-width: 560px) {
   .ab-theater, .ab-etc { columns: 1; }
+}
+@media (max-width: 963px) {
+  .about-wrapper { gap: 16px; }
 }
 @media (max-width: 768px) {
   .about-wrapper { padding: 24px 0 60px; }
@@ -1510,3 +1514,7 @@ textarea { resize: vertical; }
   .nav-links { gap: 9px; }
   .nav-links a { font-size: 13px; letter-spacing: 0.04em; }
 }
+
+/* SHOP: 볼드 + 오른쪽 위 화살표 */
+.nav-links a.nav-shop { font-weight: 700; display: inline-flex; align-items: center; gap: .22em; }
+.nav-shop svg { width: .62em; height: .62em; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
