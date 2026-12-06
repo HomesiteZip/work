@@ -795,7 +795,9 @@ function postKey(p) { return p.slug ? `${p.year || 'work'}-${p.slug}` : p.uuid.s
 function postPath(p) { return '/work/' + postKey(p) + '/'; }
 
 function openDetailByUUID(uuid) {
-  const p = allProjects.find(x => postKey(x) === uuid || x.uuid.startsWith(uuid));
+  const p = allProjects.find(x => postKey(x) === uuid || x.uuid.startsWith(uuid))
+    // 연도를 바꿔서 주소가 달라진 경우: 영문 주소 부분만 같아도 찾아서 새 주소로 이동
+    || allProjects.find(x => x.slug && uuid.replace(/^[^-]+-/, '') === x.slug);
   if (!p) return;
   document.getElementById('detailContent').innerHTML = buildDetailHTML(p);
   switchView('detail');
