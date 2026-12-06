@@ -52,9 +52,13 @@ function setMeta(html, attr, key, value) {
 rmSync('work', { recursive: true, force: true });
 const urls = [{ loc: `${SITE}/`, lastmod: new Date().toISOString().slice(0, 10), priority: '1.0' }];
 
+// 주소: /work/연도-영문주소/ (영문 주소가 없으면 /work/id앞8자리/)
+const keyOf = (p) => (p.slug ? `${p.year || 'work'}-${p.slug}` : p.id.slice(0, 8));
+
 for (const p of posts) {
   const id8 = p.id.slice(0, 8);
-  const url = `${SITE}/work/${id8}/`;
+  const key = keyOf(p);
+  const url = `${SITE}/work/${key}/`;
   const cats = (p.category || '').split(',').map((c) => c.trim().toUpperCase()).filter(Boolean);
   const year = p.year === 'before2017' ? 'Before 2017' : (p.year || '');
   const title = `${p.title} | 스튜디오집 S-ZIP`;
@@ -82,8 +86,13 @@ for (const p of posts) {
   html = html.replace('<div id="view-detail" class="view-container">', '<div id="view-detail" class="view-container active">');
   html = html.replace('<div class="detail-content" id="detailContent"></div>', `<div class="detail-content" id="detailContent">${detailHTML(p, cats, year)}</div>`);
 
-  mkdirSync(`work/${id8}`, { recursive: true });
-  writeFileSync(`work/${id8}/index.html`, html);
+  mkdirSync(`work/${key}`, { recursive: true });
+  writeFileSync(`work/${key}/index.html`, html);
+  // 예전 주소(/work/id앞8자리/)로 들어오면 새 주소로 이동
+  if (key !== id8) {
+    mkdirSync(`work/${id8}`, { recursive: true });
+    writeFileSync(`work/${id8}/index.html`, `<!DOCTYPE html><html lang="ko"><head><meta charset="UTF-8"><title>${esc(title)}</title><link rel="canonical" href="${url}"><meta name="robots" content="noindex"><meta http-equiv="refresh" content="0; url=/work/${key}/"><script>location.replace(${JSON.stringify(`/work/${key}/`)} + location.hash)</script></head><body><a href="${url}">${esc(title)}</a></body></html>`);
+  }
   urls.push({ loc: url, lastmod: String(p.updated_at || p.created_at || '').slice(0, 10), priority: '0.8' });
 }
 

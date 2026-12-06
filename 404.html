@@ -604,6 +604,7 @@ async function loadPortfolioFromSupabase() {
       return {
         id: idx + 1,            // 숫자 id (openDetail 에서 사용)
         uuid: post.id,          // Supabase UUID
+        slug: post.slug || '',  // 영문 주소
         title: post.title,
         category,
         thumbnail: post.cover_image || (post.images && post.images[0]) || '',
@@ -642,7 +643,7 @@ function renderGallery(projects) {
         <img src="${p.thumbnail}" alt="${altText(p.title + ' - ' + cats.join(', ') + ' 디자인 | 스튜디오집')}" loading="lazy">
       </div>
       <div class="gallery-label">
-        <a class="gallery-title-text" href="/work/${p.uuid.slice(0, 8)}/">${p.title}</a>
+        <a class="gallery-title-text" href="${postPath(p)}">${p.title}</a>
         <div class="gallery-cat-tags">${catTags}</div>
       </div>
     </div>
@@ -784,26 +785,30 @@ function openDetail(id) {
   if (!p) return;
   document.getElementById('detailContent').innerHTML = buildDetailHTML(p);
   switchView('detail');
-  const url = '/work/' + p.uuid.slice(0, 8) + '/';
+  const url = postPath(p);
   if (location.pathname !== url) history.pushState(null, '', url);
   setPostMeta(p);
 }
 
+// 게시물 주소: /work/연도-영문주소/ (영문 주소가 없으면 /work/id앞8자리/)
+function postKey(p) { return p.slug ? `${p.year || 'work'}-${p.slug}` : p.uuid.slice(0, 8); }
+function postPath(p) { return '/work/' + postKey(p) + '/'; }
+
 function openDetailByUUID(uuid) {
-  const p = allProjects.find(x => x.uuid.startsWith(uuid));
+  const p = allProjects.find(x => postKey(x) === uuid || x.uuid.startsWith(uuid));
   if (!p) return;
   document.getElementById('detailContent').innerHTML = buildDetailHTML(p);
   switchView('detail');
-  const url = '/work/' + p.uuid.slice(0, 8) + '/';
+  const url = postPath(p);
   if (location.pathname !== url) history.replaceState(null, '', url);
   setPostMeta(p);
 }
 
 // 게시물별 주소(/work/xxxxxxxx/) 기준으로 화면 열기 — 처음 접속, 뒤로/앞으로 가기 공통
 function routeFromLocation() {
-  const m = location.pathname.match(/^\/work\/([0-9a-f]{8})\/?$/);
+  const m = location.pathname.match(/^\/work\/([^/]+)\/?$/);
   const hash = location.hash;
-  if (m) { openDetailByUUID(m[1]); return; }
+  if (m) { openDetailByUUID(decodeURIComponent(m[1])); return; }
   if (hash.startsWith('#post-')) { openDetailByUUID(hash.slice(6)); return; }   // 예전 공유 링크 호환
   if (hash === '#contact') return switchView('contact');
   if (hash === '#about') return switchView('about');
