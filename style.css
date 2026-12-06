@@ -1342,20 +1342,27 @@ textarea { resize: vertical; }
 }
 /* 오른쪽 하단 SHOP 플로팅 버튼 (양 이미지 + 마우스오버 시 컬러 오버레이) */
 .shop-float {
-  --size: 39px;
+  --size: 78px;
   width: var(--size); height: var(--size);
-  overflow: hidden;
   filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.15));
 }
-.shop-float img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.shop-float img { display: block; width: 100%; height: 100%; object-fit: contain; }
+/* 컬러 오버레이: 양 모양(이미지의 불투명한 부분)에만 덮임 */
+.shop-float::before {
+  content: ""; position: absolute; inset: 0;
+  background: rgba(102, 128, 255, 0.8);   /* C60 M50 Y0 K0, 투명도 80% */
+  -webkit-mask: url(img/shop_sheep.webp) center / contain no-repeat;
+          mask: url(img/shop_sheep.webp) center / contain no-repeat;
+  opacity: 0; transition: opacity 0.2s ease;
+}
 .shop-float-ov {
   position: absolute; inset: 0;
   display: flex; align-items: center; justify-content: center; gap: .15em;
-  background: rgba(102, 128, 255, 0.8);   /* C60 M50 Y0 K0, 투명도 80% */
-  color: #fff; font-weight: 700; font-size: 8px; letter-spacing: 0;
+  color: #fff; font-weight: 700; font-size: 16px; letter-spacing: 0;
   opacity: 0; transition: opacity 0.2s ease;
 }
 .shop-float-ov svg { width: 1.05em; height: 1.05em; margin-top: -.1em; fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
+.shop-float:hover::before, .shop-float:focus-visible::before,
 .shop-float:hover .shop-float-ov,
 .shop-float:focus-visible .shop-float-ov { opacity: 1; }
 
