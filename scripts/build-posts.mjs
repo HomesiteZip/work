@@ -1,0 +1,97 @@
+// 게시물마다 검색엔진이 읽을 수 있는 정적 페이지(/work/xxxxxxxx/)와 sitemap.xml을 만듭니다.
+// GitHub Actions에서 실행됩니다 (.github/workflows/pages.yml). 의존성 없음 (Node 20+).
+import { readFileSync, writeFileSync, mkdirSync, rmSync } from 'node:fs';
+
+const SITE = 'https://st-zip.com';
+const template = readFileSync('index.html', 'utf8');
+const SUPABASE_URL = template.match(/const SUPABASE_URL\s*=\s*'([^']+)'/)[1];
+const SUPABASE_ANON = template.match(/const SUPABASE_ANON\s*=\s*'([^']+)'/)[1];
+
+const res = await fetch(`${SUPABASE_URL}/rest/v1/posts?select=*&order=sort_order.asc,created_at.desc`, {
+  headers: { apikey: SUPABASE_ANON, Authorization: `Bearer ${SUPABASE_ANON}` },
+});
+if (!res.ok) throw new Error(`Supabase ${res.status}: ${await res.text()}`);
+const posts = await res.json();
+
+const esc = (t) => String(t ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+const linkify = (t) => t.replace(/(https?:\/\/[^\s<]+)/g, '<a href="$1" target="_blank" rel="noopener noreferrer" style="text-decoration:underline;">$1</a>');
+
+// index.html의 buildDetailHTML과 같은 마크업 (화면이 바뀌어 보이지 않도록)
+function detailHTML(p, cats, year) {
+  const texts = p.description ? `<p class="detail-text">${linkify(esc(p.description).replace(/\n/g, '<br>'))}</p>` : '';
+  const urls = p.images || [];
+  const layout = (p.image_layout || []).length === urls.length ? p.image_layout : urls.map(() => 'single');
+  const alt = (i) => esc(`${p.title} - 스튜디오집 포트폴리오 이미지 ${i + 1}`);
+  let imgs = '';
+  for (let i = 0; i < urls.length; ) {
+    if (layout[i] === 'pair' && i + 1 < urls.length) {
+      imgs += `<div class="detail-image-pair"><figure class="detail-figure"><img src="${esc(urls[i])}" alt="${alt(i)}" loading="lazy"></figure><figure class="detail-figure"><img src="${esc(urls[i + 1])}" alt="${alt(i + 1)}" loading="lazy"></figure></div>`;
+      i += 2;
+    } else {
+      imgs += `<figure class="detail-figure"><img src="${esc(urls[i])}" alt="${alt(i)}" loading="lazy"></figure>`;
+      i += 1;
+    }
+  }
+  const tags = cats.map((c) => `<span class="cat-badge detail-cat-badge" data-category="${esc(c)}" data-go-category="${esc(c)}">${esc(c)}</span>`).join('');
+  return `<div class="detail-left"><h1 class="detail-title">${esc(p.title)}</h1><div class="detail-meta"><div style="display: flex; gap: 6px; flex-wrap: wrap;">${tags}</div><span class="detail-date">${esc(year)}</span></div>${texts ? `<div class="detail-texts">${texts}</div>` : ''}</div><div class="detail-right"><div class="detail-images">${imgs}</div></div>`;
+}
+
+function summary(desc, title) {
+  const body = String(desc || '').split('\n').map((l) => l.trim())
+    .filter((l) => l && !/^(〰️|→|☑|☐|https?:)/.test(l)).join(' ');
+  const s = (body || title).replace(/\s+/g, ' ');
+  return s.length > 110 ? s.slice(0, 108) + '…' : s;
+}
+
+function setMeta(html, attr, key, value) {
+  const re = new RegExp(`<meta ${attr}="${key}" content="[^"]*">`);
+  const tag = `<meta ${attr}="${key}" content="${esc(value)}">`;
+  return re.test(html) ? html.replace(re, tag) : html.replace('</head>', `${tag}\n</head>`);
+}
+
+rmSync('work', { recursive: true, force: true });
+const urls = [{ loc: `${SITE}/`, lastmod: new Date().toISOString().slice(0, 10), priority: '1.0' }];
+
+for (const p of posts) {
+  const id8 = p.id.slice(0, 8);
+  const url = `${SITE}/work/${id8}/`;
+  const cats = (p.category || '').split(',').map((c) => c.trim().toUpperCase()).filter(Boolean);
+  const year = p.year === 'before2017' ? 'Before 2017' : (p.year || '');
+  const title = `${p.title} | 스튜디오집 S-ZIP`;
+  const desc = summary(p.description, p.title);
+  const image = p.cover_image || (p.images || [])[0] || `${SITE}/img/link_thumb.jpg`;
+
+  let html = template.replace('<head>', '<head>\n<base href="/">');
+  html = html.replace(/<title>[^<]*<\/title>/, `<title>${esc(title)}</title>`);
+  html = html.replace(/<link rel="canonical" href="[^"]*">/, `<link rel="canonical" href="${url}">`);
+  html = setMeta(html, 'name', 'description', desc);
+  html = setMeta(html, 'property', 'og:type', 'article');
+  html = setMeta(html, 'property', 'og:title', title);
+  html = setMeta(html, 'property', 'og:description', desc);
+  html = setMeta(html, 'property', 'og:image', image);
+  html = setMeta(html, 'property', 'og:url', url);
+  html = setMeta(html, 'name', 'twitter:title', title);
+  html = setMeta(html, 'name', 'twitter:description', desc);
+  html = setMeta(html, 'name', 'twitter:image', image);
+  const ld = { '@context': 'https://schema.org', '@type': 'CreativeWork', name: p.title, url, image: (p.images || []).length ? p.images : [image],
+    description: desc, genre: cats, dateCreated: /^\d{4}$/.test(p.year || '') ? p.year : undefined,
+    creator: { '@type': 'Organization', name: '스튜디오집 (Studio Zip, S-ZIP)', url: `${SITE}/` } };
+  html = html.replace('</head>', `<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\\u003c')}</script>\n</head>`);
+  // 처음부터 상세 화면이 보이도록 (자바스크립트 없이도 내용이 읽힘)
+  html = html.replace('<div id="view-index" class="view-container active">', '<div id="view-index" class="view-container">');
+  html = html.replace('<div id="view-detail" class="view-container">', '<div id="view-detail" class="view-container active">');
+  html = html.replace('<div class="detail-content" id="detailContent"></div>', `<div class="detail-content" id="detailContent">${detailHTML(p, cats, year)}</div>`);
+
+  mkdirSync(`work/${id8}`, { recursive: true });
+  writeFileSync(`work/${id8}/index.html`, html);
+  urls.push({ loc: url, lastmod: String(p.updated_at || p.created_at || '').slice(0, 10), priority: '0.8' });
+}
+
+// 없는 주소로 들어와도 사이트가 열리도록 (GitHub Pages는 404.html을 보여줌)
+writeFileSync('404.html', template.replace('<head>', '<head>\n<base href="/">\n<meta name="robots" content="noindex">'));
+
+const sitemap = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls
+  .map((u) => `  <url>\n    <loc>${u.loc}</loc>\n${u.lastmod ? `    <lastmod>${u.lastmod}</lastmod>\n` : ''}    <priority>${u.priority}</priority>\n  </url>`)
+  .join('\n')}\n</urlset>\n`;
+writeFileSync('sitemap.xml', sitemap);
+console.log(`게시물 페이지 ${posts.length}개, sitemap.xml 생성 완료`);

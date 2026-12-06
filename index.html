@@ -504,7 +504,7 @@ document.addEventListener('click', function(e) {
   if (tCat) { e.stopPropagation(); goToCategory(tCat.dataset.goCategory); return; }
 
   const t7 = e.target.closest('[data-open-detail]');
-  if (t7) { openDetail(Number(t7.dataset.openDetail)); return; }
+  if (t7) { if (e.metaKey || e.ctrlKey || e.shiftKey) return; e.preventDefault(); openDetail(Number(t7.dataset.openDetail)); return; }
 
   const t8 = e.target.closest('[data-action="sendEmail"]');
   if (t8) { sendEmail(); return; }
@@ -542,15 +542,16 @@ function switchView(viewId) {
 const igFloat = document.querySelector('.instagram-float');
 if (igFloat) igFloat.style.display = viewId === 'detail' ? 'none' : 'flex';
 
+  if (viewId !== 'detail' && typeof resetDocMeta === 'function') resetDocMeta();
   if (viewId === 'index') {
     resetFilters();
-    history.replaceState(null, '', window.location.pathname);
+    history.replaceState(null, '', '/');
   } else if (viewId === 'contact') {
-    history.replaceState(null, '', '#contact');
+    history.replaceState(null, '', '/#contact');
   } else if (viewId === 'about') {
-    history.replaceState(null, '', '#about');
+    history.replaceState(null, '', '/#about');
   } else if (viewId === 'notice') {
-    history.replaceState(null, '', '#notice');
+    history.replaceState(null, '', '/#notice');
     loadNotices();
   }
 }
@@ -639,7 +640,7 @@ function renderGallery(projects) {
         <img src="${p.thumbnail}" alt="${altText(p.title + ' - ' + cats.join(', ') + ' 디자인 | 스튜디오집')}" loading="lazy">
       </div>
       <div class="gallery-label">
-        <span class="gallery-title-text">${p.title}</span>
+        <a class="gallery-title-text" href="/work/${p.uuid.slice(0, 8)}/">${p.title}</a>
         <div class="gallery-cat-tags">${catTags}</div>
       </div>
     </div>
@@ -781,7 +782,9 @@ function openDetail(id) {
   if (!p) return;
   document.getElementById('detailContent').innerHTML = buildDetailHTML(p);
   switchView('detail');
-  history.replaceState(null, '', '#post-' + p.uuid.slice(0, 8));
+  const url = '/work/' + p.uuid.slice(0, 8) + '/';
+  if (location.pathname !== url) history.pushState(null, '', url);
+  setPostMeta(p);
 }
 
 function openDetailByUUID(uuid) {
@@ -789,7 +792,32 @@ function openDetailByUUID(uuid) {
   if (!p) return;
   document.getElementById('detailContent').innerHTML = buildDetailHTML(p);
   switchView('detail');
+  const url = '/work/' + p.uuid.slice(0, 8) + '/';
+  if (location.pathname !== url) history.replaceState(null, '', url);
+  setPostMeta(p);
 }
+
+// 게시물별 주소(/work/xxxxxxxx/) 기준으로 화면 열기 — 처음 접속, 뒤로/앞으로 가기 공통
+function routeFromLocation() {
+  const m = location.pathname.match(/^\/work\/([0-9a-f]{8})\/?$/);
+  const hash = location.hash;
+  if (m) { openDetailByUUID(m[1]); return; }
+  if (hash.startsWith('#post-')) { openDetailByUUID(hash.slice(6)); return; }   // 예전 공유 링크 호환
+  if (hash === '#contact') return switchView('contact');
+  if (hash === '#about') return switchView('about');
+  if (hash === '#notice') return switchView('notice');
+  document.querySelectorAll('.view-container').forEach(el => el.classList.remove('active'));
+  document.getElementById('view-index').classList.add('active');
+  const floatBtn = document.getElementById('floatBackBtn'); if (floatBtn) floatBtn.classList.remove('visible');
+  const igFloat = document.querySelector('.instagram-float'); if (igFloat) igFloat.style.display = 'flex';
+  resetDocMeta();
+}
+window.addEventListener('popstate', routeFromLocation);
+
+// 탭 제목을 게시물 제목으로 (게시물을 닫으면 원래대로)
+const DEFAULT_TITLE = 'Design by. SㅡZIP';
+function setPostMeta(p) { document.title = p.title + ' | 스튜디오집 S-ZIP'; }
+function resetDocMeta() { document.title = DEFAULT_TITLE; }
 
 function closeDetail() {
   switchView('index');
@@ -814,39 +842,13 @@ document.addEventListener('keydown', e => {
 });
 
 loadPortfolioFromSupabase().then(() => {
-  // 페이지 로드 시 URL hash 확인 → 해당 뷰 바로 열기
-  const hash = window.location.hash;
-  if (hash.startsWith('#post-')) {
-    const uuid = hash.slice(6);
-    openDetailByUUID(uuid);
-  } else if (hash === '#contact') {
-    switchView('contact');
-  } else if (hash === '#about') {
-    switchView('about');
-  } else if (hash === '#notice') {
-    switchView('notice');
-  }
+  // 페이지 로드 시 주소(/work/… 또는 #…)에 맞는 화면 열기 (하단 버튼 등 문서가 다 읽힌 뒤)
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', routeFromLocation);
+  else routeFromLocation();
 });
 
 // 브라우저 뒤로가기/앞으로가기 대응
-window.addEventListener('hashchange', () => {
-  const hash = window.location.hash;
-  if (!hash || hash === '#') {
-    document.querySelectorAll('.view-container').forEach(el => el.classList.remove('active'));
-    document.getElementById('view-index').classList.add('active');
-    window.scrollTo(0, 0);
-    resetFilters();
-  } else if (hash.startsWith('#post-')) {
-    const uuid = hash.slice(6);
-    openDetailByUUID(uuid);
-  } else if (hash === '#contact') {
-    switchView('contact');
-  } else if (hash === '#about') {
-    switchView('about');
-  } else if (hash === '#notice') {
-    switchView('notice');
-  }
-});
+window.addEventListener('hashchange', routeFromLocation);
 
 // ───────────────────────────────────────────────
 // NOTICE JS
