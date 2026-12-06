@@ -21,7 +21,7 @@ function detailHTML(p, cats, year) {
   const texts = p.description ? `<p class="detail-text">${linkify(esc(p.description).replace(/\n/g, '<br>'))}</p>` : '';
   const urls = p.images || [];
   const layout = (p.image_layout || []).length === urls.length ? p.image_layout : urls.map(() => 'single');
-  const alt = (i) => esc(`${p.title} - 스튜디오집 포트폴리오 이미지 ${i + 1}`);
+  const alt = (i) => esc(`${p.title} 이미지 ${i + 1}`);
   let imgs = '';
   for (let i = 0; i < urls.length; ) {
     if (layout[i] === 'pair' && i + 1 < urls.length) {

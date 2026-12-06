@@ -741,8 +741,8 @@ const texts = p.content.filter(b => b.type === 'text').map(b => `<p class="detai
     ? p.image_layout
     : imageUrls.map(() => 'single');
 
-  // 이미지 대체 텍스트(검색엔진·스크린리더용): '게시물 제목 - 스튜디오집 포트폴리오 이미지 n'
-  const imgAlt = i => altText(`${p.title} - 스튜디오집 포트폴리오 이미지 ${i + 1}`);
+  // 이미지 대체 텍스트(검색엔진·스크린리더용): '게시물 제목 이미지 n'
+  const imgAlt = i => altText(`${p.title} 이미지 ${i + 1}`);
   let imageHTML = '';
   let idx = 0;
   while (idx < imageUrls.length) {
