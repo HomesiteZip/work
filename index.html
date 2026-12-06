@@ -622,6 +622,16 @@ async function loadPortfolioFromSupabase() {
   }
 }
 
+// 카테고리 → 한국어 검색어 (alt에 자연스럽게 한 번만 들어감, 최대 2개)
+const CAT_KO = { GOODS: '굿즈(MD) 디자인', POSTER: '포스터 디자인', EDITORIAL: '편집 디자인', ILLUSTRATION: '일러스트', WEB: '웹 디자인', SPACE: '공간 디자인', ORIGINAL: '자체 제작' };
+function catWords(cats) {
+  return (Array.isArray(cats) ? cats : [cats]).map(c => CAT_KO[String(c).toUpperCase()]).filter(Boolean).slice(0, 2).join(', ');
+}
+function imageAlt(p, n) {
+  const w = catWords(p.category);
+  return altText(`${p.title}${w ? ' ' + w : ''} 이미지 ${n}`);
+}
+
 // alt 속성용 이스케이프 (따옴표·꺾쇠가 들어간 제목도 안전하게)
 function altText(t) {
   return String(t || '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
@@ -638,7 +648,7 @@ function renderGallery(projects) {
     return `
     <div class="gallery-item" data-open-detail="${p.id}">
       <div class="gallery-thumb">
-        <img src="${p.thumbnail}" alt="${altText(p.title + ' 이미지 1')}" loading="lazy">
+        <img src="${p.thumbnail}" alt="${imageAlt(p, 1)}" loading="lazy">
       </div>
       <div class="gallery-label">
         <a class="gallery-title-text" href="${postPath(p)}">${p.title}</a>
@@ -741,8 +751,8 @@ const texts = p.content.filter(b => b.type === 'text').map(b => `<p class="detai
     ? p.image_layout
     : imageUrls.map(() => 'single');
 
-  // 이미지 대체 텍스트(검색엔진·스크린리더용): '게시물 제목 이미지 n'
-  const imgAlt = i => altText(`${p.title} 이미지 ${i + 1}`);
+  // 이미지 대체 텍스트(검색엔진·스크린리더용): '게시물 제목 + 카테고리 검색어 + 이미지 n'
+  const imgAlt = i => imageAlt(p, i + 1);
   let imageHTML = '';
   let idx = 0;
   while (idx < imageUrls.length) {

@@ -13,6 +13,8 @@ const res = await fetch(`${SUPABASE_URL}/rest/v1/posts?select=*&order=sort_order
 if (!res.ok) throw new Error(`Supabase ${res.status}: ${await res.text()}`);
 const posts = await res.json();
 
+// 카테고리 → 한국어 검색어 (index.html의 CAT_KO와 같게 유지)
+const CAT_KO = { GOODS: '굿즈(MD) 디자인', POSTER: '포스터 디자인', EDITORIAL: '편집 디자인', ILLUSTRATION: '일러스트', WEB: '웹 디자인', SPACE: '공간 디자인', ORIGINAL: '자체 제작' };
 const esc = (t) => String(t ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const linkify = (t) => t.replace(/(https?:\/\/[^\s<]+)/g, '<a href="$1" target="_blank" rel="noopener noreferrer" style="text-decoration:underline;">$1</a>');
 
@@ -21,7 +23,8 @@ function detailHTML(p, cats, year) {
   const texts = p.description ? `<p class="detail-text">${linkify(esc(p.description).replace(/\n/g, '<br>'))}</p>` : '';
   const urls = p.images || [];
   const layout = (p.image_layout || []).length === urls.length ? p.image_layout : urls.map(() => 'single');
-  const alt = (i) => esc(`${p.title} 이미지 ${i + 1}`);
+  const words = cats.map((c) => CAT_KO[c]).filter(Boolean).slice(0, 2).join(', ');
+  const alt = (i) => esc(`${p.title}${words ? ' ' + words : ''} 이미지 ${i + 1}`);
   let imgs = '';
   for (let i = 0; i < urls.length; ) {
     if (layout[i] === 'pair' && i + 1 < urls.length) {
