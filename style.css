@@ -1358,14 +1358,14 @@ textarea { resize: vertical; }
 .shop-float-ov {
   position: absolute; inset: 0;
   display: flex; align-items: center; justify-content: center; gap: .15em;
-  color: #fff; font-weight: 700; font-size: 16px; letter-spacing: 0;
+  color: #fff; font-weight: 700; font-size: 14px; letter-spacing: 0;
   opacity: 0; transition: opacity 0.2s ease;
 }
 .shop-float-ov svg { width: 1.05em; height: 1.05em; margin-top: -.1em; fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
 /* PC에서만 30% 더 크게 (모바일은 78px 그대로) */
 @media (min-width: 769px) {
   .shop-float { --size: 101px; }
-  .shop-float-ov { font-size: 21px; }
+  .shop-float-ov { font-size: 19px; }
 }
 .shop-float:hover::before, .shop-float:focus-visible::before,
 .shop-float:hover .shop-float-ov,
