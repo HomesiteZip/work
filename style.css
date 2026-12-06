@@ -1362,15 +1362,14 @@ textarea { resize: vertical; }
 .about-wrapper {
   max-width: 1440px; margin: 0 auto; padding: 48px 32px 96px;
   container-type: inline-size; container-name: about;
-  display: flex; flex-direction: column; gap: 40px;
+  display: flex; flex-direction: column; gap: 0;
 }
 .ab {
   --u: calc(100cqw / 1920);
   --navy: #2b4098; --pink: #ec6b78; --mint: #bbdcbf; --sky: #8b9acd; --beige: #f0eeeb; --boxbg: #f5f4f2;
   position: relative; width: 100%; aspect-ratio: 16 / 9; overflow: hidden;
-  background: #fff; color: #1f1f1f;
+  background: var(--bg, #f0eeeb); color: #1f1f1f;
   font-family: 'Pretendard', 'SUIT', sans-serif; word-break: keep-all;
-  box-shadow: 0 2px 18px rgba(0,0,0,.06);
 }
 .ab img { display: block; }
 .ab .nw { white-space: nowrap; }
@@ -1391,6 +1390,9 @@ textarea { resize: vertical; }
 .ab-title .t-d  { height: calc(var(--u)*134); }
 .ab-title .t-pc { height: calc(var(--u)*130); }
 .ab-title .t-m  { display: none; }
+.t-row { align-items: center; justify-content: center; }
+.t-row img { height: 100%; }
+.t-rule { display: block; height: 2px; background: var(--navy); }
 .ab-sub { position: absolute; left: calc(var(--u)*177); top: calc(var(--u)*650); color: var(--navy); font-family: 'SUIT', sans-serif; }
 .ab-sub p { margin: 0; font-size: calc(var(--u)*31); line-height: 1.6; }
 .ab-sub p + p { font-weight: 800; }
@@ -1454,7 +1456,9 @@ textarea { resize: vertical; }
   .ab-logo { top: 24px; left: 22px; width: 62px; }
   .ab-title { position: static; display: flex; flex-direction: column; align-items: center; gap: 2px; }
   .ab-title .t-pc { display: none; }
-  .ab-title .t-d, .ab-title .t-m { display: block; height: calc(100cqw * 0.135); }
+  .ab-title .t-d, .ab-title img.t-m { display: block; height: calc(100cqw * 0.135); }
+  .ab-title .t-row { display: flex; height: calc(100cqw * 0.135); gap: calc(100cqw * 0.035); }
+  .t-rule { width: calc(100cqw * 0.16); }
   .ab-sub { position: static; margin-top: calc(100cqw * 0.09); }
   .ab-sub p { font-size: clamp(15px, 4.2cqw, 24px); }
   .ab-zip { left: 50%; top: auto; bottom: 26px; transform: translateX(-50%); width: 58px; }
@@ -1493,8 +1497,7 @@ textarea { resize: vertical; }
   .ab-theater, .ab-etc { columns: 1; }
 }
 @media (max-width: 768px) {
-  .about-wrapper { padding: 24px 0 60px; gap: 16px; }
-  .ab { box-shadow: none; }
+  .about-wrapper { padding: 24px 0 60px; }
 }
 
 /* 메뉴 4개(SHOP·ABOUT·NOTICE·CONTACT)가 모바일에서 로고를 밀어내지 않도록 */
