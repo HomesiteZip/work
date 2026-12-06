@@ -143,7 +143,7 @@ nav::after {
 
 .nav-links a {
   font-size: 18px;
-  letter-spacing: 0.1em;
+  letter-spacing: 0;
   color: var(--text2);
   transition: color 0.2s;
 }
@@ -1385,7 +1385,7 @@ textarea { resize: vertical; }
 .ab-strip i { position: absolute; left: 0; width: 100%; }
 .s-tri  { top: 5.5%; height: 52.7%; background: var(--sky);  clip-path: polygon(50% 0, 100% 100%, 0 100%); }
 .s-band { top: 60%;  height: 17.8%; background: var(--pink); }
-.s-trap { top: 77.8%; height: 22.2%; background: var(--mint); clip-path: polygon(26.5% 0, 73.5% 0, 100% 100%, 0 100%); }
+.s-trap { top: 77.8%; bottom: -2px; background: var(--mint); clip-path: polygon(26.5% 0, 73.5% 0, 100% 100%, 0 100%); }
 .ab-title { position: absolute; left: calc(var(--u)*171); top: calc(var(--u)*365); margin: 0; }
 .ab-title .t-d  { height: calc(var(--u)*134); }
 .ab-title .t-pc { height: calc(var(--u)*130); }
@@ -1485,13 +1485,13 @@ textarea { resize: vertical; }
   .ab-svc h3 { font-size: 16px; margin-bottom: 8px; }
   .ab-svc p { font-size: 13px; line-height: 1.6; }
   .ab-boxes { grid-template-columns: 1fr; gap: 16px; padding: 24px 22px 0; }
-  .ab-box { border-radius: 14px; padding: 28px 18px 24px; }
+  .ab-box { border-radius: 14px; padding: 28px 12px 24px; }
   .ab-box h3 { font-size: 17px; margin-bottom: 22px; }
   .ab-step img { width: 52px; margin-bottom: 10px; }
   .ab-step span { font-size: 12px; white-space: normal; }
   .ab-op { font-size: 18px; line-height: 52px; }
   .ab-box hr { margin: 18px 6px 16px; }
-  .ab-box p { font-size: 13px; line-height: 1.7; }
+  .ab-box p { font-size: min(13px, 3.25cqw); line-height: 1.7; }
   .ab-box .br-m { display: inline; }
 }
 @container about (max-width: 560px) {
@@ -1501,20 +1501,22 @@ textarea { resize: vertical; }
   .about-wrapper { gap: 16px; }
 }
 @media (max-width: 768px) {
-  .about-wrapper { padding: 24px 0 60px; }
+  .about-wrapper { padding: 24px 0 0; }
+  .ab-what { padding-bottom: 80px; }
 }
 
 /* 메뉴 4개(SHOP·ABOUT·NOTICE·CONTACT)가 모바일에서 로고를 밀어내지 않도록 */
 .logo { flex-shrink: 0; }
 @media (max-width: 768px) {
   .nav-links { gap: 12px; }
-  .nav-links a { font-size: 14px; letter-spacing: 0.06em; }
+  .nav-links a { font-size: 14px; letter-spacing: 0; color: #b8b5b0; }
+  .nav-links a.active { color: var(--text); }
 }
 @media (max-width: 400px) {
   .nav-links { gap: 9px; }
-  .nav-links a { font-size: 13px; letter-spacing: 0.04em; }
+  .nav-links a { font-size: 13px; letter-spacing: 0; }
 }
 
 /* SHOP: 볼드 + 오른쪽 위 화살표 */
 .nav-links a.nav-shop { font-weight: 700; display: inline-flex; align-items: center; gap: .22em; }
-.nav-shop svg { width: .62em; height: .62em; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.nav-shop svg { width: 1.05em; height: 1.05em; margin-top: -.12em; margin-left: -.1em; fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
