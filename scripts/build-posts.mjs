@@ -103,6 +103,8 @@ for (const p of posts) {
 const PAGES = [
   { dir: 'about', view: 'view-about', title: 'ABOUT | 스집 S-ZIP',
     desc: '스집(S-ZIP) 소개와 작업 연혁. 공연·뮤지컬 굿즈(MD), 포스터, 일러스트, 편집·패키지 디자인을 기획부터 제작 감리, 납품까지 진행합니다.' },
+  { dir: 'service', view: 'view-service', title: 'SERVICE · 굿즈(MD) 제작 안내 | 스집 S-ZIP',
+    desc: '스집(S-ZIP) 작업 영역과 제작 안내. 공연·뮤지컬 굿즈(MD) 기획·디자인·제작, 포스터·홍보물, 일러스트, 편집·패키지 디자인과 품목별 제작 기간을 안내합니다.' },
   { dir: 'contact', view: 'view-contact', title: 'CONTACT · 작업 의뢰 | 스집 S-ZIP',
     desc: '스집(S-ZIP) 작업 의뢰 및 문의. 굿즈(MD) 제작, 포스터·그래픽 디자인, 일러스트 의뢰서를 남겨주시면 24시간 내로 회신드립니다.' },
 ];
