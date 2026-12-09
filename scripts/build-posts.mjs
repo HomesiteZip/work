@@ -64,7 +64,7 @@ for (const p of posts) {
   const url = `${SITE}/work/${key}/`;
   const cats = (p.category || '').split(',').map((c) => c.trim().toUpperCase()).filter(Boolean);
   const year = p.year === 'before2017' ? 'Before 2017' : (p.year || '');
-  const title = `${p.title} | 스튜디오집 S-ZIP`;
+  const title = `${p.title} | 스집 S-ZIP`;
   const desc = summary(p.description, p.title);
   const image = p.cover_image || (p.images || [])[0] || `${SITE}/img/link_thumb.jpg`;
 
@@ -82,7 +82,7 @@ for (const p of posts) {
   html = setMeta(html, 'name', 'twitter:image', image);
   const ld = { '@context': 'https://schema.org', '@type': 'CreativeWork', name: p.title, url, image: (p.images || []).length ? p.images : [image],
     description: desc, genre: cats, dateCreated: /^\d{4}$/.test(p.year || '') ? p.year : undefined,
-    creator: { '@type': 'Organization', name: '스튜디오집 (Studio Zip, S-ZIP)', url: `${SITE}/` } };
+    creator: { '@type': 'Organization', name: '스집 (S-ZIP)', url: `${SITE}/` } };
   html = html.replace('</head>', `<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\\u003c')}</script>\n</head>`);
   // 처음부터 상세 화면이 보이도록 (자바스크립트 없이도 내용이 읽힘)
   html = html.replace('<div id="view-index" class="view-container active">', '<div id="view-index" class="view-container">');
@@ -97,6 +97,32 @@ for (const p of posts) {
     writeFileSync(`work/${id8}/index.html`, `<!DOCTYPE html><html lang="ko"><head><meta charset="UTF-8"><title>${esc(title)}</title><link rel="canonical" href="${url}"><meta name="robots" content="noindex"><meta http-equiv="refresh" content="0; url=/work/${key}/"><script>location.replace(${JSON.stringify(`/work/${key}/`)} + location.hash)</script></head><body><a href="${url}">${esc(title)}</a></body></html>`);
   }
   urls.push({ loc: url, lastmod: String(p.updated_at || p.created_at || '').slice(0, 10), priority: '0.8' });
+}
+
+// ABOUT · CONTACT 정적 페이지 (/about/, /contact/)
+const PAGES = [
+  { dir: 'about', view: 'view-about', title: 'ABOUT | 스집 S-ZIP',
+    desc: '스집(S-ZIP) 소개와 작업 연혁. 공연·뮤지컬 굿즈(MD), 포스터, 일러스트, 편집·패키지 디자인을 기획부터 제작 감리, 납품까지 진행합니다.' },
+  { dir: 'contact', view: 'view-contact', title: 'CONTACT · 작업 의뢰 | 스집 S-ZIP',
+    desc: '스집(S-ZIP) 작업 의뢰 및 문의. 굿즈(MD) 제작, 포스터·그래픽 디자인, 일러스트 의뢰서를 남겨주시면 24시간 내로 회신드립니다.' },
+];
+for (const pg of PAGES) {
+  const url = `${SITE}/${pg.dir}/`;
+  let html = template.replace('<head>', '<head>\n<base href="/">');
+  html = html.replace(/<title>[^<]*<\/title>/, `<title>${esc(pg.title)}</title>`);
+  html = html.replace(/<link rel="canonical" href="[^"]*">/, `<link rel="canonical" href="${url}">`);
+  html = setMeta(html, 'name', 'description', pg.desc);
+  html = setMeta(html, 'property', 'og:title', pg.title);
+  html = setMeta(html, 'property', 'og:description', pg.desc);
+  html = setMeta(html, 'property', 'og:url', url);
+  html = setMeta(html, 'name', 'twitter:title', pg.title);
+  html = setMeta(html, 'name', 'twitter:description', pg.desc);
+  html = html.replace('<div id="view-index" class="view-container active">', '<div id="view-index" class="view-container">');
+  html = html.replace(`<div id="${pg.view}" class="view-container">`, `<div id="${pg.view}" class="view-container active">`);
+  rmSync(pg.dir, { recursive: true, force: true });
+  mkdirSync(pg.dir, { recursive: true });
+  writeFileSync(`${pg.dir}/index.html`, html);
+  urls.splice(1, 0, { loc: url, lastmod: new Date().toISOString().slice(0, 10), priority: '0.9' });
 }
 
 // 없는 주소로 들어와도 사이트가 열리도록 (GitHub Pages는 404.html을 보여줌)
