@@ -143,17 +143,14 @@ nav::after {
 
 .nav-links a {
   font-size: 18px;
-  letter-spacing: 0;
-  color: var(--text2);
+  letter-spacing: 0.02em;
+  color: #b8b5b0;   /* 선택 안 된 메뉴: 연한 회색 (모바일과 동일) */
   transition: color 0.2s;
 }
 
 .nav-links a:hover,
 .nav-links a.active { color: var(--text); }
 
-.nav-links a[data-switch-view="contact"] {
-  letter-spacing: 0.02em;
-}
 
 /* ─── About Card (Circle) ─── */
 .about-section {
@@ -1527,12 +1524,12 @@ textarea { resize: vertical; }
 .logo { flex-shrink: 0; }
 @media (max-width: 768px) {
   .nav-links { gap: 12px; }
-  .nav-links a { font-size: 14px; letter-spacing: 0; color: #b8b5b0; }
+  .nav-links a { font-size: 14px; letter-spacing: 0.02em; color: #b8b5b0; }
   .nav-links a.active { color: var(--text); }
 }
 @media (max-width: 400px) {
   .nav-links { gap: 9px; }
-  .nav-links a { font-size: 13px; letter-spacing: 0; }
+  .nav-links a { font-size: 13px; letter-spacing: 0.02em; }
 }
 
 /* SHOP: 볼드 + 오른쪽 위 화살표 */
