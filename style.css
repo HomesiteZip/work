@@ -1571,7 +1571,7 @@ a.gallery-title-text { color: inherit; text-decoration: none; }
 .sv-process li { background: var(--bg3); padding: 24px 22px 26px; }
 .sv-process span { display: block; font-size: 13px; font-weight: 800; font-style: italic; color: #ec6b78; margin-bottom: 10px; }
 .sv-process b { display: block; font-size: 18px; margin-bottom: 8px; }
-.sv-process p { margin: 0; font-size: 14px; line-height: 1.7; color: #444; }
+.sv-process p { margin: 0; font-size: 14px; line-height: 1.5; color: #444; }
 .sv-note { font-size: 14px; color: var(--text); margin: 16px 0 0; }
 .sv-notes { margin: 20px 0 0; padding-left: 18px; font-size: 14px; line-height: 1.9; color: #444; }
 .sv-lead-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
