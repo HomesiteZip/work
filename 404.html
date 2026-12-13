@@ -698,7 +698,7 @@ async function loadPortfolioFromSupabase() {
         slug: post.slug || '',  // 영문 주소
         title: post.title,
         category,
-        thumbnail: post.cover_image || (post.images && post.images[0]) || '',
+        thumbnail: (!isVideoUrl(post.cover_image) && post.cover_image) || (post.images || []).find(u => !isVideoUrl(u)) || '',
         date: dateStr,
         year,
         image_layout: post.image_layout || [],
@@ -834,6 +834,14 @@ function mobileYearSelect(val, label) {
 
 function isMobile() { return window.innerWidth <= 768; }
 
+// 영상 파일(mp4·webm·mov)은 소리 없이 자동 재생·반복되는 video로, 나머지는 이미지로
+const isVideoUrl = u => /\.(mp4|webm|mov)(\?|#|$)/i.test(u || '');
+function mediaTag(url, alt) {
+  return isVideoUrl(url)
+    ? `<video src="${url}" aria-label="${alt}" autoplay muted loop playsinline preload="metadata"></video>`
+    : `<img src="${url}" alt="${alt}" loading="lazy">`;
+}
+
 function buildDetailHTML(p) {
   const linkify = t => t.replace(/(https?:\/\/[^\s<]+)/g, '<a href="$1" target="_blank" rel="noopener noreferrer" style="text-decoration:underline;">$1</a>');
 const texts = p.content.filter(b => b.type === 'text').map(b => `<p class="detail-text">${linkify(b.value.replace(/\n/g, '<br>'))}</p>`).join('');
@@ -851,12 +859,12 @@ const texts = p.content.filter(b => b.type === 'text').map(b => `<p class="detai
   while (idx < imageUrls.length) {
     if (imageLayout[idx] === 'pair' && idx + 1 < imageUrls.length) {
       imageHTML += `<div class="detail-image-pair">
-        <figure class="detail-figure"><img src="${imageUrls[idx]}" alt="${imgAlt(idx)}" loading="lazy"></figure>
-        <figure class="detail-figure"><img src="${imageUrls[idx + 1]}" alt="${imgAlt(idx + 1)}" loading="lazy"></figure>
+        <figure class="detail-figure">${mediaTag(imageUrls[idx], imgAlt(idx))}</figure>
+        <figure class="detail-figure">${mediaTag(imageUrls[idx + 1], imgAlt(idx + 1))}</figure>
       </div>`;
       idx += 2;
     } else {
-      imageHTML += `<figure class="detail-figure"><img src="${imageUrls[idx]}" alt="${imgAlt(idx)}" loading="lazy"></figure>`;
+      imageHTML += `<figure class="detail-figure">${mediaTag(imageUrls[idx], imgAlt(idx))}</figure>`;
       idx += 1;
     }
   }
