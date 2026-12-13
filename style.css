@@ -609,7 +609,9 @@ nav::after {
 
 .detail-images { display: flex; flex-direction: column; gap: 3px; }
 
-.detail-figure img {
+.detail-figure img,
+.detail-figure video {
+  display: block;
   width: 100%;
   background: var(--bg2);
 }

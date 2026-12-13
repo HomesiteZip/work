@@ -18,6 +18,12 @@ const CAT_KO = { GOODS: '굿즈(MD) 디자인', POSTER: '포스터 디자인', E
 const esc = (t) => String(t ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const linkify = (t) => t.replace(/(https?:\/\/[^\s<]+)/g, '<a href="$1" target="_blank" rel="noopener noreferrer" style="text-decoration:underline;">$1</a>');
 
+// 영상 파일은 자동 재생·반복 video로 (index.html의 mediaTag와 같은 마크업)
+const isVideo = (u) => /\.(mp4|webm|mov)(\?|#|$)/i.test(u || '');
+const media = (u, a) => isVideo(u)
+  ? `<video src="${esc(u)}" aria-label="${a}" autoplay muted loop playsinline preload="metadata"></video>`
+  : `<img src="${esc(u)}" alt="${a}" loading="lazy">`;
+
 // index.html의 buildDetailHTML과 같은 마크업 (화면이 바뀌어 보이지 않도록)
 function detailHTML(p, cats, year) {
   const texts = p.description ? `<p class="detail-text">${linkify(esc(p.description).replace(/\n/g, '<br>'))}</p>` : '';
@@ -28,10 +34,10 @@ function detailHTML(p, cats, year) {
   let imgs = '';
   for (let i = 0; i < urls.length; ) {
     if (layout[i] === 'pair' && i + 1 < urls.length) {
-      imgs += `<div class="detail-image-pair"><figure class="detail-figure"><img src="${esc(urls[i])}" alt="${alt(i)}" loading="lazy"></figure><figure class="detail-figure"><img src="${esc(urls[i + 1])}" alt="${alt(i + 1)}" loading="lazy"></figure></div>`;
+      imgs += `<div class="detail-image-pair"><figure class="detail-figure">${media(urls[i], alt(i))}</figure><figure class="detail-figure">${media(urls[i + 1], alt(i + 1))}</figure></div>`;
       i += 2;
     } else {
-      imgs += `<figure class="detail-figure"><img src="${esc(urls[i])}" alt="${alt(i)}" loading="lazy"></figure>`;
+      imgs += `<figure class="detail-figure">${media(urls[i], alt(i))}</figure>`;
       i += 1;
     }
   }
@@ -66,7 +72,7 @@ for (const p of posts) {
   const year = p.year === 'before2017' ? 'Before 2017' : (p.year || '');
   const title = `${p.title} | 스집 S-ZIP`;
   const desc = summary(p.description, p.title);
-  const image = p.cover_image || (p.images || [])[0] || `${SITE}/img/link_thumb.jpg`;
+  const image = (!isVideo(p.cover_image) && p.cover_image) || (p.images || []).find((u) => !isVideo(u)) || `${SITE}/img/link_thumb.jpg`;
 
   let html = template.replace('<head>', '<head>\n<base href="/">');
   html = html.replace(/<title>[^<]*<\/title>/, `<title>${esc(title)}</title>`);
@@ -80,7 +86,7 @@ for (const p of posts) {
   html = setMeta(html, 'name', 'twitter:title', title);
   html = setMeta(html, 'name', 'twitter:description', desc);
   html = setMeta(html, 'name', 'twitter:image', image);
-  const ld = { '@context': 'https://schema.org', '@type': 'CreativeWork', name: p.title, url, image: (p.images || []).length ? p.images : [image],
+  const ld = { '@context': 'https://schema.org', '@type': 'CreativeWork', name: p.title, url, image: (p.images || []).filter((u) => !isVideo(u)).length ? (p.images || []).filter((u) => !isVideo(u)) : [image],
     description: desc, genre: cats, dateCreated: /^\d{4}$/.test(p.year || '') ? p.year : undefined,
     creator: { '@type': 'Organization', name: '스집 (S-ZIP)', url: `${SITE}/` } };
   html = html.replace('</head>', `<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\\u003c')}</script>\n</head>`);
