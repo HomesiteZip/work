@@ -500,7 +500,8 @@ nav::after {
   justify-content: center;
   padding: 80px 0;
   color: var(--text3);
-  font-size: 13px;
+  font-size: 15.6px;
+  font-weight: 700;
 }
 
 /* ─── Detail Page ─── */
