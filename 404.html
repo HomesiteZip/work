@@ -324,6 +324,8 @@
             <input type="file" id="attachment" name="attachment" data-onchange="checkForm">
           </div>
 
+          <input type="text" id="website" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">
+
           <button class="submit-btn" id="submitBtn" disabled data-action="sendEmail">
             <span id="btnText">작성 완료</span>
           </button>
@@ -1134,11 +1136,15 @@ function sendEmail() {
     const attachFile = document.getElementById('attachment').files[0];
     if (attachFile) formData.append('attachment', attachFile);
 
-    fetch('https://formspree.io/f/mzdywblw', {
+    // 1) 어드민 문의 게시판에 저장 (실패해도 메일 전송은 계속 진행)
+    const saveInquiry = saveToAdmin(params, attachFile).catch(err => console.warn('inquiry save failed', err));
+    // 2) 기존처럼 메일(Formspree)로도 전송
+    const sendMail = fetch('https://formspree.io/f/mzdywblw', {
     method: 'POST',
     headers: { 'Accept': 'application/json' },
     body: formData
-  })
+  });
+    Promise.all([sendMail, saveInquiry])
       .then(() => {
         document.getElementById('formWrap').style.display = 'none';
         document.getElementById('successMsg').style.display = 'block';
@@ -1162,6 +1168,30 @@ function sendEmail() {
       document.getElementById('btnText').textContent = '문의 보내기';
       checkForm();
     });
+}
+
+// 어드민(work-opal-two.vercel.app) 문의 게시판에 저장. 첨부파일은 비공개 저장소로 바로 업로드
+const INQUIRY_API = 'https://work-opal-two.vercel.app/api/inquiries';
+async function saveToAdmin(params, file) {
+  const res = await fetch(INQUIRY_API, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      name: params.from_name, phone: params.phone, email: params.email,
+      category: params.category, detail_category: params.detail_category,
+      budget: params.budget, schedule: params.schedule, message: params.message,
+      attachment_name: file ? file.name : '',
+      website: (document.getElementById('website') || {}).value || ''
+    })
+  });
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.error || res.status);
+  if (file && data.upload && data.upload.signedUrl) {
+    const fd = new FormData();
+    fd.append('cacheControl', '3600');
+    fd.append('', file);
+    await fetch(data.upload.signedUrl, { method: 'PUT', body: fd });
+  }
 }
 
 function resetForm() {
