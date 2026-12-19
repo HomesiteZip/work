@@ -84,6 +84,7 @@
         <label class="cat-label-all" data-set-category="">CATEGORY</label>
         <div class="category-list">
           <button class="cat-filter-btn" data-cat="GOODS" data-set-category="GOODS">GOODS</button>
+          <button class="cat-filter-btn" data-cat="BRANDING" data-set-category="BRANDING">BRANDING</button>
           <button class="cat-filter-btn" data-cat="EDITORIAL" data-set-category="EDITORIAL">EDITORIAL</button>
           <button class="cat-filter-btn" data-cat="POSTER" data-set-category="POSTER">POSTER</button>
           <button class="cat-filter-btn" data-cat="WEB" data-set-category="WEB">WEB</button>
@@ -135,6 +136,7 @@
           <ul class="custom-select-list" id="mobileCatList">
             <li data-value="" class="active" data-mobile-cat="" data-mobile-cat-label="CATEGORY">CATEGORY</li>
             <li data-value="GOODS" data-mobile-cat="GOODS" data-mobile-cat-label="GOODS">GOODS</li>
+            <li data-value="BRANDING" data-mobile-cat="BRANDING" data-mobile-cat-label="BRANDING">BRANDING</li>
             <li data-value="EDITORIAL" data-mobile-cat="EDITORIAL" data-mobile-cat-label="EDITORIAL">EDITORIAL</li>
             <li data-value="POSTER" data-mobile-cat="POSTER" data-mobile-cat-label="POSTER">POSTER</li>
             <li data-value="WEB" data-mobile-cat="WEB" data-mobile-cat-label="WEB">WEB</li>
@@ -718,7 +720,7 @@ async function loadPortfolioFromSupabase() {
 }
 
 // 카테고리 → 한국어 검색어 (alt에 자연스럽게 한 번만 들어감, 최대 2개)
-const CAT_KO = { GOODS: '굿즈(MD) 디자인', POSTER: '포스터 디자인', EDITORIAL: '편집 디자인', ILLUSTRATION: '일러스트', WEB: '웹 디자인', SPACE: '공간 디자인', ORIGINAL: '자체 제작' };
+const CAT_KO = { GOODS: '굿즈(MD) 디자인', BRANDING: '브랜딩', POSTER: '포스터 디자인', EDITORIAL: '편집 디자인', ILLUSTRATION: '일러스트', WEB: '웹 디자인', SPACE: '공간 디자인', ORIGINAL: '자체 제작' };
 function catWords(cats) {
   return (Array.isArray(cats) ? cats : [cats]).map(c => CAT_KO[String(c).toUpperCase()]).filter(Boolean).slice(0, 2).join(', ');
 }

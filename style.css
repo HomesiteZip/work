@@ -569,6 +569,7 @@ nav::after {
 
 /* 카테고리별 배경 제거 — 라인 통일 */
 .cat-badge[data-category="GOODS"],
+.cat-badge[data-category="BRANDING"],
 .cat-badge[data-category="EDITORIAL"],
 .cat-badge[data-category="POSTER"],
 .cat-badge[data-category="WEB"],

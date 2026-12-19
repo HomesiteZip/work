@@ -14,7 +14,7 @@ if (!res.ok) throw new Error(`Supabase ${res.status}: ${await res.text()}`);
 const posts = await res.json();
 
 // 카테고리 → 한국어 검색어 (index.html의 CAT_KO와 같게 유지)
-const CAT_KO = { GOODS: '굿즈(MD) 디자인', POSTER: '포스터 디자인', EDITORIAL: '편집 디자인', ILLUSTRATION: '일러스트', WEB: '웹 디자인', SPACE: '공간 디자인', ORIGINAL: '자체 제작' };
+const CAT_KO = { GOODS: '굿즈(MD) 디자인', BRANDING: '브랜딩', POSTER: '포스터 디자인', EDITORIAL: '편집 디자인', ILLUSTRATION: '일러스트', WEB: '웹 디자인', SPACE: '공간 디자인', ORIGINAL: '자체 제작' };
 const esc = (t) => String(t ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const linkify = (t) => t.replace(/(https?:\/\/[^\s<]+)/g, '<a href="$1" target="_blank" rel="noopener noreferrer" style="text-decoration:underline;">$1</a>');
 
