@@ -265,35 +265,19 @@
         <h2>작업 의뢰서</h2>
         <form id="formWrap" name="contact">
 
-          <div class="form-row two-col">
-            <div class="form-group">
-              <label for="name">담당자 이름 <span class="required">*</span></label>
-              <input type="text" id="name" name="name" placeholder="한태주" data-action="checkForm">
-            </div>
-            <div class="form-group">
-              <label for="phone">연락처 <span class="required">*</span></label>
-              <input type="tel" id="phone" name="phone" placeholder="010-0000-0000" maxlength="13" inputmode="numeric" data-action="formatPhone">
-            </div>
+          <div class="form-group">
+            <label for="projectName">프로젝트명 <span class="required">*</span></label>
+            <input type="text" id="projectName" name="project_name" placeholder="예: 뮤지컬 &lt;OOO&gt; MD 제작" data-action="checkForm">
           </div>
 
           <div class="form-group">
-            <label for="email">이메일 <span class="required">*</span></label>
+            <label for="email">담당자 이메일 <span class="required">*</span></label>
             <input type="email" id="email" name="email" placeholder="hello@email.com" data-action="checkForm" data-onblur="validateEmail">
             <span class="field-error" id="emailError">올바른 이메일 주소를 입력해 주세요.</span>
           </div>
 
           <div class="form-group">
-            <label>의뢰 분야 <span class="required">*</span> <span class="label-sub">(복수 선택 가능)</span></label>
-            <div class="checkbox-grid" id="catGrid">
-              <label class="check-item"><input type="checkbox" value="GRAPHIC" name="category" data-onchange="checkForm"><span>GRAPHIC</span></label>
-              <label class="check-item"><input type="checkbox" value="GOODS" name="category" data-onchange="checkForm"><span>GOODS</span></label>
-              <label class="check-item"><input type="checkbox" value="EDITORIAL" name="category" data-onchange="checkForm"><span>EDITORIAL</span></label>
-              <label class="check-item"><input type="checkbox" value="ILLUSTRATION" name="category" data-onchange="checkForm"><span>ILLUSTRATION</span></label>
-            </div>
-          </div>
-
-          <div class="form-group">
-            <label>상세 분야 <span class="required">*</span></label>
+            <label>진행 형태 <span class="required">*</span></label>
             <div class="checkbox-grid" style="grid-template-columns: 1fr 1fr;">
               <label class="check-item"><input type="radio" name="detail_category" value="디자인 의뢰만" data-onchange="checkForm"><span>디자인 의뢰만</span></label>
               <label class="check-item"><input type="radio" name="detail_category" value="디자인+제작+납품" data-onchange="checkForm"><span>디자인+제작+납품</span></label>
@@ -307,8 +291,13 @@
               <label class="check-item"><input type="radio" name="budget" value="300만원 이상" data-onchange="checkForm"><span>300만원 이상</span></label>
               <label class="check-item"><input type="radio" name="budget" value="500만원 이상" data-onchange="checkForm"><span>500만원 이상</span></label>
               <label class="check-item"><input type="radio" name="budget" value="1000만원 이상" data-onchange="checkForm"><span>1000만원 이상</span></label>
-              <label class="check-item"><input type="radio" name="budget" value="기타" data-onchange="checkForm"><span>기타</span></label>
+              <label class="check-item"><input type="radio" name="budget" value="미정" data-onchange="checkForm"><span>미정</span></label>
             </div>
+          </div>
+
+          <div class="form-group">
+            <label for="mdItems">MD 제작 희망 품목</label>
+            <input type="text" id="mdItems" name="md_items" placeholder="예: 뱃지, 키링, 마스킹테이프" data-action="checkForm">
           </div>
 
           <div class="form-group">
@@ -317,8 +306,8 @@
           </div>
 
           <div class="form-group">
-            <label for="message">프로젝트 내용 <span class="required">*</span></label>
-            <textarea id="message" name="message" rows="6" placeholder="원하시는 품목이나 기획이 있으시다면 자유롭게 작성해주세요." data-action="checkForm"></textarea>
+            <label for="message">문의 내용 <span class="required">*</span></label>
+            <textarea id="message" name="message" rows="6" placeholder="기획이 있으시다면 자유롭게 작성해주세요." data-action="checkForm"></textarea>
           </div>
 
           <div class="form-group">
@@ -1085,20 +1074,14 @@ function validateEmail() {
   checkForm();
 }
 
-function getCheckedCategories() {
-  return [...document.querySelectorAll('#catGrid input:checked')].map(el => el.value);
-}
-
 function checkForm() {
-  const name     = document.getElementById('name').value.trim();
-  const phone    = document.getElementById('phone').value.trim();
+  const project  = document.getElementById('projectName').value.trim();
   const email    = document.getElementById('email').value.trim();
   const message  = document.getElementById('message').value.trim();
   const schedule = document.getElementById('schedule').value.trim();
-  const cats     = getCheckedCategories();
   const detailCat = document.querySelector('input[name="detail_category"]:checked');
   const budget    = document.querySelector('input[name="budget"]:checked');
-  document.getElementById('submitBtn').disabled = !(name && phone.length>=12 && isEmailValid(email) && cats.length && detailCat && budget && schedule && message);
+  document.getElementById('submitBtn').disabled = !(project && isEmailValid(email) && detailCat && budget && schedule && message);
 }
 
 function sendEmail() {
@@ -1112,10 +1095,9 @@ function sendEmail() {
   const attachName = attachment ? attachment.name : '첨부파일 없음';
 
   const params = {
-    from_name:       document.getElementById('name').value,
-    phone:           document.getElementById('phone').value,
+    project_name:    document.getElementById('projectName').value,
     email:           document.getElementById('email').value,
-    category:        getCheckedCategories().join(', '),
+    md_items:        document.getElementById('mdItems').value,
     detail_category: detailCat,
     budget:          budget,
     schedule:        schedule,
@@ -1127,12 +1109,11 @@ function sendEmail() {
   if (!EMAILJS_PUBLIC_KEY || EMAILJS_PUBLIC_KEY === 'YOUR_PUBLIC_KEY') {
     const formData = new FormData();
     formData.append('form-name', 'contact');
-    formData.append('name', params.from_name);
-    formData.append('phone', params.phone);
+    formData.append('project_name', params.project_name);
     formData.append('email', params.email);
-    formData.append('category', params.category);
-    formData.append('detail_category', params.detail_category);
+    formData.append('progress_type', params.detail_category);
     formData.append('budget', params.budget);
+    formData.append('md_items', params.md_items);
     formData.append('schedule', params.schedule);
     formData.append('message', params.message);
     const attachFile = document.getElementById('attachment').files[0];
@@ -1179,8 +1160,8 @@ async function saveToAdmin(params, file) {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
-      name: params.from_name, phone: params.phone, email: params.email,
-      category: params.category, detail_category: params.detail_category,
+      project_name: params.project_name, email: params.email,
+      md_items: params.md_items, detail_category: params.detail_category,
       budget: params.budget, schedule: params.schedule, message: params.message,
       attachment_name: file ? file.name : '',
       website: (document.getElementById('website') || {}).value || ''
@@ -1197,7 +1178,7 @@ async function saveToAdmin(params, file) {
 }
 
 function resetForm() {
-  ['name','phone','email','schedule','message','attachment'].forEach(id => {
+  ['projectName','email','mdItems','schedule','message','attachment'].forEach(id => {
     const el = document.getElementById(id);
     if (el) el.value = '';
   });
