@@ -476,6 +476,9 @@ nav::after {
   object-fit: cover;
 }
 
+/* 목록의 영상 썸네일은 잘리지 않도록 전체가 보이게 */
+.gallery-thumb video { object-fit: contain; }
+
 .gallery-label {
   padding: 10px 2px 16px;
   display: flex;
