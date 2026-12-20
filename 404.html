@@ -695,6 +695,8 @@ async function loadPortfolioFromSupabase() {
         title: post.title,
         category,
         thumbnail: (!isVideoUrl(post.cover_image) && post.cover_image) || (post.images || []).find(u => !isVideoUrl(u)) || '',
+        // 첫 이미지가 영상이면 목록에서도 영상으로 재생 (대표 이미지는 로딩 전 포스터로 사용)
+        thumbVideo: isVideoUrl((post.images || [])[0]) ? post.images[0] : (isVideoUrl(post.cover_image) ? post.cover_image : ''),
         date: dateStr,
         year,
         image_layout: post.image_layout || [],
@@ -737,7 +739,7 @@ function renderGallery(projects) {
     return `
     <div class="gallery-item" data-open-detail="${p.id}">
       <div class="gallery-thumb">
-        <img src="${p.thumbnail}" alt="${imageAlt(p, 1)}" loading="lazy">
+        ${p.thumbVideo ? `<video src="${p.thumbVideo}"${p.thumbnail ? ` poster="${p.thumbnail}"` : ''} autoplay muted loop playsinline preload="metadata" aria-label="${imageAlt(p, 1)}"></video>` : `<img src="${p.thumbnail}" alt="${imageAlt(p, 1)}" loading="lazy">`}
       </div>
       <div class="gallery-label">
         <a class="gallery-title-text" href="${postPath(p)}">${p.title}</a>
