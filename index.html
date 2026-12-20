@@ -664,7 +664,8 @@ async function loadPortfolioFromSupabase() {
     if (error) throw error;
 
     // 연도 내림차순 정렬 (2026 → … → Before 2017). 같은 연도 안에서는 어드민에서 정한 순서 유지
-    const yearRank = y => (y === 'before2017' ? 2016 : parseInt(y, 10) || 0);
+    // 2017년 이하와 Before 2017은 한 묶음으로 보고, 그 안에서는 어드민 순서를 따름
+    const yearRank = y => (y === 'before2017' ? 2017 : Math.max(parseInt(y, 10) || 0, (parseInt(y, 10) || 0) <= 2017 && y ? 2017 : 0));
     data.sort((a, b) => yearRank(b.year) - yearRank(a.year));
 
     allProjects = data.map((post, idx) => {
