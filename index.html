@@ -766,7 +766,10 @@ function applyFilters() {
   const year = document.getElementById('filterYear').value;
   const cat  = currentSelectedCategory;
   let f = allProjects;
-  if (year) f = f.filter(p => p.year === year);
+  // Before 2017: 2017년 이하 게시물 전부 포함 (게시물에 표시되는 연도는 그대로)
+  const isBefore2017 = y => y === 'before2017' || (/^\d{4}$/.test(y || '') && parseInt(y, 10) <= 2017);
+  if (year === 'before2017') f = f.filter(p => isBefore2017(p.year));
+  else if (year) f = f.filter(p => p.year === year);
   if (cat)  f = f.filter(p => Array.isArray(p.category) ? p.category.includes(cat) : p.category === cat);
   renderGallery(f);
 }
