@@ -424,7 +424,8 @@ nav::after {
 /* ─── ORIGINAL Store Link ─── */
 .store-link {
   display: none;
-  color: #111111;
+  color: #7b3fbf;
+  font-weight: 700;
   text-decoration: none;
   font-family: var(--font-sans);
   font-size: 21px;
@@ -434,7 +435,9 @@ nav::after {
 }
 
 .store-link.visible {
-  display: inline-block;
+  display: block;
+  width: fit-content;
+  margin-left: auto;
 }
 
 .store-link:hover {
